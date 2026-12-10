@@ -81,6 +81,6 @@ test('half kaddish: נוסח ספרד, with לְעֵלָּא וּלְעֵלָּ�
 
 test('two scrolls: המגביה והגולל are called for the first scroll, then for the second', async () => {
   const { CLOSING, CLOSING_FIRST, CLOSING_SECOND } = await import('../core/service.ts');
-  assert.equal(CLOSING_FIRST, CLOSING + ' לַסֵּפֶר הָרִאשׁוֹן');
-  assert.equal(CLOSING_SECOND, CLOSING + ' לַסֵּפֶר הַשֵּׁנִי');
+  assert.equal(CLOSING_FIRST, CLOSING + ' סֵפֶר רִאשׁוֹן');
+  assert.equal(CLOSING_SECOND, CLOSING + ' סֵפֶר שֵׁנִי');
 });
