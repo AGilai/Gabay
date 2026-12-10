@@ -345,3 +345,5 @@ button.search{width:100%;border:0;font:inherit;font-size:16px;text-align:start;c
 .pbadge.stop{background:var(--kohen-bg);color:var(--kohen);border-color:transparent}
 .pbadge.del{text-decoration:line-through;opacity:.8}
 .nb{white-space:nowrap}
+
+.confirm .alert-h{color:var(--alert);font-size:19px;margin:0 0 4px}

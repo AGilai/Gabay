@@ -40,6 +40,23 @@ export function scrollNotice(data: TorahData, today: ISODate): ScrollAlert | nul
   return scrollAlerts(data, addDays(today, 1), addDays(today, 14)).find((a) => a.prepare <= today && today < a.date) ?? null;
 }
 
+// Asked once per alert when the app opens: the next one whose reminder day is today or within 60 days.
+export function nextToAsk(data: TorahData, today: ISODate, asked: ISODate[], within = 60): ScrollAlert | null {
+  const a = scrollAlerts(data, today, addDays(today, within + 7)).find((x) => x.prepare >= today);
+  return a && daysBetween(today, a.prepare) <= within && !asked.includes(a.date) ? a : null;
+}
+
+const summaryOf = (a: ScrollAlert) => `להכין ספר תורה שני · ${a.name}`;
+const detailsOf = (a: ScrollAlert) =>
+  `ב־${a.date.split('-').reverse().join('.')}: שני ספרי תורה.\nספר ראשון: ${a.first}\nספר שני: ${a.second}\n2 מגביהים ו־2 גוללים`;
+
+// Opens Google Calendar (app or site) with the event filled in; the gabbai taps Save.
+export function calendarUrl(a: ScrollAlert): string {
+  const d = a.prepare.replace(/-/g, '');
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: summaryOf(a), dates: `${d}T120000/${d}T123000`, ctz: 'Asia/Jerusalem', details: detailsOf(a) });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+
 // iCalendar: a 30-minute event at 12:00 (local time) on the prepare day, with an alarm at its start.
 // A timed event still reminds when a calendar drops the alarm on import and uses its own default.
 export function scrollsIcs(alerts: ScrollAlert[], stamp: string): string {
@@ -47,8 +64,8 @@ export function scrollsIcs(alerts: ScrollAlert[], stamp: string): string {
   const day = (d: ISODate) => d.replace(/-/g, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//gabay//scrolls//HE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:גבאי · ספרי תורה'];
   for (const a of alerts) {
-    const summary = `להכין ספר תורה שני · ${a.name}`;
-    const desc = `ב־${a.date.split('-').reverse().join('.')}: שני ספרי תורה.\nספר ראשון: ${a.first}\nספר שני: ${a.second}\n2 מגביהים ו־2 גוללים`;
+    const summary = summaryOf(a);
+    const desc = detailsOf(a);
     lines.push('BEGIN:VEVENT', `UID:scrolls-${a.date}@gabay`, `DTSTAMP:${stamp}`,
       `DTSTART:${day(a.prepare)}T120000`, `DTEND:${day(a.prepare)}T123000`,
       `SUMMARY:${esc(summary)}`, `DESCRIPTION:${esc(desc)}`,

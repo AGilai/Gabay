@@ -98,7 +98,10 @@ scroll starts, 2 מגביהים ו־2 גוללים), and the 4th slot's verse la
 closing card says "…לַסֵּפֶר הַשֵּׁנִי". Ahead of time (`core/scrolls.ts`): from two days before the first day of a run (moved earlier past
 Shabbat / Yom Tov) the main page shows the same red card: where to roll each scroll. הגדרות → "הוסף ללוח השנה" downloads an .ics
 file with the same reminders as 12:00 events with an alarm, so the phone's calendar reminds even when the app
-is closed (a web app on GitHub Pages cannot schedule its own notification).
+is closed (a web app on GitHub Pages cannot schedule its own notification). And on opening, once per two-scroll
+day up to 60 days ahead (`nextToAsk`), a sheet offers "הוסף ליומן": it opens Google Calendar with the
+reminder event filled in, so the gabbai only taps Save. "לא עכשיו" doesn't ask again for that day
+(`settings.scrollAsked`).
 
 ## 6. Screen map
 

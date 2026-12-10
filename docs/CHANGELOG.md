@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On opening, once per two-scroll day (up to 60 days ahead): "שני ספרי תורה ב… להוסיף ליומן תזכורת?" — "הוסף ליומן"
+  opens Google Calendar with the event filled in.
 - Two scrolls: the note is a red card that opens on a tap (today, and from two days before). Reading mode calls
   "יעמדו המגביה והגולל לספר הראשון" as a גבאי card before the 4th oleh, and "…לספר השני" at the end.
 - Two Torah scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): the banner says "שני ספרי תורה · 2 מגביהים

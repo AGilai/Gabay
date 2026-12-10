@@ -4,6 +4,9 @@ import type { Ctx } from './ctx.ts';
 import { openStore, requestPersist } from './store.ts';
 import { h, sheet, snackbar } from './ui.ts';
 import { pauseAbsent } from '../core/queue.ts';
+import { calendarUrl, nextToAsk } from '../core/scrolls.ts';
+import { dayInfo } from '../core/day.ts';
+import type { TorahData } from '../core/torah.ts';
 import { nav } from './nav.ts';
 import { renderReading } from './screens/reading.ts';
 import { renderChoose } from './screens/choose.ts';
@@ -133,12 +136,12 @@ async function registerWorker(): Promise<void> {
 }
 // One time, after קבוע / מזדמן went away: who hasn't gone up in 180 days becomes "לא להציע", so the line isn't
 // headed by people who stopped coming. The gabbai sees how many and can undo it.
-function cleanupOnce(): void {
+function cleanupOnce(): boolean {
   const s0 = store.get();
-  if (store.demo || s0.settings.absentPausedOn) return;
+  if (store.demo || s0.settings.absentPausedOn) return false;
   const { state, count } = pauseAbsent(s0, today, 180);
   store.set({ ...state, settings: { ...state.settings, absentPausedOn: today } });
-  if (!count) return;
+  if (!count) return false;
   const s = sheet(h('div', { class: 'confirm' },
     h('p', {}, (count === 1 ? 'אדם אחד שלא עלה יותר מ־180 יום סומן "לא להציע". הוא לא יוצע, והחיפוש עדיין ימצא אותו.'
       : `${count} אנשים שלא עלו יותר מ־180 יום סומנו "לא להציע". הם לא יוצעו, והחיפוש עדיין ימצא אותם.`)),
@@ -149,6 +152,29 @@ function cleanupOnce(): void {
         store.set({ ...now, people: now.people.map((p) => ({ ...p, stopped: s0.people.find((x) => x.id === p.id)?.stopped ?? p.stopped })) });
       } }, 'בטל את הסימון'),
       h('button', { class: 'btn fill', onclick: () => s.close() }, 'אישור'))));
+  return true;
+}
+
+// Once per two-scroll day, up to 60 days ahead: offer to put the reminder in Google Calendar.
+function askScrollOnce(data: TorahData): void {
+  const st = store.get();
+  const asked = st.settings.scrollAsked ?? [];
+  const a = nextToAsk(data, today, asked);
+  if (!a) return;
+  const mark = () => {
+    const now = store.get();
+    store.set({ ...now, settings: { ...now.settings, scrollAsked: [...(now.settings.scrollAsked ?? []), a.date].slice(-20) } });
+  };
+  const d = dayInfo(a.date);
+  const p = dayInfo(a.prepare);
+  const dm = (x: string) => x.split('-').reverse().slice(0, 2).join('.');
+  const s = sheet(h('div', { class: 'confirm' },
+    h('h2', { class: 'alert-h' }, `שני ספרי תורה ב${d.weekday}, ${d.hebrew} (${dm(a.date)})`),
+    h('p', {}, `${a.name}. להוסיף ליומן תזכורת ל${p.weekday} ${dm(a.prepare)} בשעה 12:00 להכין את הספרים?`),
+    h('p', { class: 'muted' }, `ספר ראשון: ${a.first} · ספר שני: ${a.second}`),
+    h('div', { class: 'row-btns' },
+      h('button', { class: 'btn tonal', onclick: () => { mark(); s.close(); } }, 'לא עכשיו'),
+      h('a', { class: 'btn fill', href: calendarUrl(a), target: '_blank', rel: 'noopener', onclick: () => { mark(); s.close(); } }, 'הוסף ליומן'))));
 }
 
 store.subscribe((label) => {
@@ -158,10 +184,13 @@ store.subscribe((label) => {
   if (label) snackbar(label, 'בטל', () => store.undo());
 });
 render();
-cleanupOnce();
+const cleaned = cleanupOnce();
 keepAwake();
 // The verse references on the main page appear once the Torah data has loaded.
-loadTorah().then(() => { if (!(document.activeElement instanceof HTMLInputElement)) render(); }, () => {});
+loadTorah().then((data) => {
+  if (!(document.activeElement instanceof HTMLInputElement)) render();
+  if (!cleaned) askScrollOnce(data);
+}, () => {});
 registerWorker().catch((e) => console.warn('service worker', e));
 if (!demo) requestPersist();
 console.debug('gabay', VERSION, demo ? 'demo' : '');
