@@ -7,6 +7,9 @@ import type { ISODate, SlotRole } from './types.ts';
 export const OPENING = 'וְתִגָּלֶה וְתֵרָאֶה מַלְכוּתוֹ עָלֵינוּ בִּזְמַן קָרוֹב, וְיָחֹן פְּלֵיטָתֵנוּ וּפְלֵיטַת עַמּוֹ בֵּית יִשְׂרָאֵל לְחֵן וּלְחֶסֶד וּלְרַחֲמִים וּלְרָצוֹן, וְנֹאמַר אָמֵן. הַכֹּל הָבוּ גֹדֶל לֵאלֹהֵינוּ וּתְנוּ כָבוֹד לַתּוֹרָה.';
 export const AFTER_FIRST = 'בָּרוּךְ שֶׁנָּתַן תּוֹרָה לְעַמּוֹ יִשְׂרָאֵל בִּקְדֻשָּׁתוֹ.';
 export const CLOSING = 'יַעַמְדוּ הַמַּגְבִּיהַּ וְהַגּוֹלֵל';
+// Two scrolls: the first is lifted and rolled before the 4th oleh, the second at the end.
+export const CLOSING_FIRST = CLOSING + ' לַסֵּפֶר הָרִאשׁוֹן';
+export const CLOSING_SECOND = CLOSING + ' לַסֵּפֶר הַשֵּׁנִי';
 
 export interface Call { lead: string; line: string; added: string }
 

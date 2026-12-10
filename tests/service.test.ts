@@ -78,3 +78,9 @@ test('half kaddish: נוסח ספרד, with לְעֵלָּא וּלְעֵלָּ�
   assert.ok(teshuva.includes('לְעֵלָּא וּלְעֵלָּא מִכָּל'));
   assert.ok(!teshuva.includes('לְעֵלָּא מִן כָּל'));
 });
+
+test('two scrolls: המגביה והגולל are called for the first scroll, then for the second', async () => {
+  const { CLOSING, CLOSING_FIRST, CLOSING_SECOND } = await import('../core/service.ts');
+  assert.equal(CLOSING_FIRST, CLOSING + ' לַסֵּפֶר הָרִאשׁוֹן');
+  assert.equal(CLOSING_SECOND, CLOSING + ' לַסֵּפֶר הַשֵּׁנִי');
+});

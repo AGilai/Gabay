@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Two scrolls: the note is a red card that opens on a tap (today, and from two days before). Reading mode calls
+  "יעמדו המגביה והגולל לספר הראשון" as a גבאי card before the 4th oleh, and "…לספר השני" at the end.
 - Two Torah scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): the banner says "שני ספרי תורה · 2 מגביהים
   ו־2 גוללים", the 4th aliyah is marked "ספר שני", and reading mode marks the switch and the two hagbahot.
   From two days before, the main page says where to roll each scroll; הגדרות → "הוסף ללוח השנה" gives a calendar

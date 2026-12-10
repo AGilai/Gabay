@@ -2,7 +2,7 @@
 // והגולל". The gabbai's own words in full, the Torah text of each aliyah after its call, and the additions
 // (Mi Sheberach and the rest) as chips at the end, each opening its own screen. Nothing for the ציבור.
 import { render } from '../../core/prayers.ts';
-import { AFTER_FIRST, CLOSING, OPENING, callFor } from '../../core/service.ts';
+import { AFTER_FIRST, CLOSING, CLOSING_FIRST, CLOSING_SECOND, OPENING, callFor } from '../../core/service.ts';
 import { ROLE_LABEL, focusIndex, groupOf, newReading } from '../../core/slots.ts';
 import { dayInfo } from '../../core/day.ts';
 import { GROUP_WORD, activeKey, findReading, keyText, parseKey, personById, withReading, type Ctx } from '../ctx.ts';
@@ -83,7 +83,8 @@ export function renderService(ctx: Ctx, args: string[]): HTMLElement {
         h('p', {}, ...render(state.settings.prayers.oleh, { name: p.callLine }).map((x) => (x.name ? h('mark', {}, x.text) : x.text))))
       : null;
     return h('section', { class: 'sv' + (i === focus ? ' cur' : '') + (s.doneAt ? ' dn' : ''), id: 'sv-' + i },
-      i === second ? h('div', { class: 'scroll2' }, h('b', {}, 'ספר תורה שני'), 'מכאן קוראים בספר השני') : null,
+      ...(i === second ? [h('div', { class: 'sec alert' }, 'ספר תורה שני'),
+        h('div', { class: 'say' }, h('div', { class: 'who' }, 'גבאי'), h('div', { class: 'callname' }, CLOSING_FIRST))] : []),
       say, ...text,
       s.doneAt && p ? h('div', { class: 'doneline' }, icon('check', 18), `${p.callLine} עלה · ${s.doneAt}`) : null,
       oleh);
@@ -92,8 +93,7 @@ export function renderService(ctx: Ctx, args: string[]): HTMLElement {
   const end = h('section', { class: 'sv' + (focus < 0 ? ' cur' : ''), id: 'sv-end' },
     h('div', { class: 'sec' }, 'סיום'),
     h('a', { class: 'pickf fold', href: '#prayer/kaddish' }, h('span', { class: 'v' }, 'חצי קדיש'), h('span', { class: 'open' }, 'פתח ›')),
-    h('div', { class: 'say' }, h('div', { class: 'who' }, 'גבאי'), h('div', { class: 'callname' }, CLOSING)),
-    second !== null ? h('div', { class: 'scroll2' }, h('b', {}, 'שני ספרי תורה'), 'מגביה וגולל לכל ספר') : null);
+    h('div', { class: 'say' }, h('div', { class: 'who' }, 'גבאי'), h('div', { class: 'callname' }, second !== null ? CLOSING_SECOND : CLOSING)));
   const chip = (kind: string, text: string, dot = false) => h('a', { class: 'chip' + (dot ? ' dot' : ''), href: '#prayer/' + kind }, text);
   const extras = h('section', { class: 'sv', id: 'sv-extra' },
     h('div', { class: 'sec' }, 'תוספות'),

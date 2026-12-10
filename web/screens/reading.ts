@@ -8,7 +8,7 @@ import { GROUP_CLASS, GROUP_WORD, activeKey, currentKey, findReading, keyText, m
 import { appBar, bottomNav, h, icon, nowHHMM, personBadge, sheet, snackbar } from '../ui.ts';
 import { torahData, torahFor } from './torah.ts';
 import { scrollNotice } from '../../core/scrolls.ts';
-import { secondScrollAt } from '../../core/torah.ts';
+import { refStart, secondScrollAt } from '../../core/torah.ts';
 
 const SERVICE_WORD = { shacharit: 'שחרית', mincha: 'מנחה' };
 // Past days open locked; "תקן" unlocks one while the app is open.
@@ -162,13 +162,15 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
   const toggle = (label: string, on: boolean, c: { noKohen?: boolean; noLevi?: boolean }) =>
     h('button', { class: 'tg' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => change(c) }, (on ? '✓ ' : '') + label);
 
-  // Two scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): a reminder to take both out and to have a
-  // מגביה and a גולל for each.
-  const scrolls = second !== null
-    ? h('div', { class: 'scrolls' }, h('b', {}, 'שני ספרי תורה'), ' · 2 מגביהים ו־2 גוללים')
+  // Two scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): a red card not to miss, folded open on a tap.
+  const scrolls = second !== null && torah
+    ? alertCard('today', h('b', {}, 'שני ספרי תורה היום'), [
+      `ספר ראשון: ${refStart(torah.aliyot[0].ref)} (עליות 1–${second})`,
+      `ספר שני: ${refStart(torah.aliyot[second].ref)} (עליית ${r.slots[second] ? ROLE_LABEL[r.slots[second].role] : 'רביעי'})`,
+      '2 מגביהים ו־2 גוללים: לספר הראשון לפני הספר השני, ולשני בסיום'])
     : null;
-  const banner = info.banner || scrolls
-    ? h('div', { class: 'banner' }, info.banner ?? '', info.banner?.includes('ראש חודש') ? h('small', {}, 'הלל · יעלה ויבוא') : null, scrolls)
+  const banner = info.banner
+    ? h('div', { class: 'banner' }, info.banner, info.banner.includes('ראש חודש') ? h('small', {}, 'הלל · יעלה ויבוא') : null)
     : null;
   const today = dayInfo(ctx.today);
   const aheadNote = ahead
@@ -183,9 +185,8 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
   const soon = data ? scrollNotice(data, ctx.today) : null;
   const inDays = soon ? daysBetween(ctx.today, soon.date) : 0;
   const scrollNote = soon
-    ? h('div', { class: 'notice soon' },
-      h('b', {}, `${inDays === 1 ? 'מחר' : inDays === 2 ? 'בעוד יומיים' : `בעוד ${inDays} ימים`} · ${soon.name}: שני ספרי תורה`),
-      `להכין: ספר ראשון ב${soon.first} · ספר שני ב${soon.second}`)
+    ? alertCard('soon', [h('b', {}, `${inDays === 1 ? 'מחר' : inDays === 2 ? 'בעוד יומיים' : `בעוד ${inDays} ימים`}: שני ספרי תורה`), h('small', {}, soon.name)], [
+      `להכין ספר ראשון ב${soon.first}`, `להכין ספר שני ב${soon.second}`, '2 מגביהים ו־2 גוללים'])
     : null;
 
   // After the last oleh today: on to the next reading, or another minyan.
@@ -202,6 +203,7 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
       aheadNote,
       scrollNote,
       banner,
+      scrolls,
       seg,
       lockNote,
       locked ? null : h('div', { class: 'ctrl' },
@@ -326,4 +328,14 @@ function typeIn(ctx: Ctx, r: Reading, i: number, card: HTMLElement, lab: HTMLEle
   card.replaceChildren(lab, input, list);
   draw();
   input.focus();
+}
+
+// A red card that folds open; stays open or closed across re-renders.
+const opened = new Set<string>();
+function alertCard(id: string, head: Node | Node[], lines: string[]): HTMLElement {
+  const d = h('details', { class: 'alertc', open: opened.has(id) },
+    h('summary', {}, ...[head].flat()),
+    h('ul', {}, ...lines.map((l) => h('li', {}, l))));
+  d.addEventListener('toggle', () => { if ((d as HTMLDetailsElement).open) opened.add(id); else opened.delete(id); });
+  return d;
 }
