@@ -36,12 +36,16 @@
   --hiyuv:#f2a06a; --hiyuv-bg:#3d2617; --scrim:rgba(0,0,0,.6); --say:#262217; --say-edge:#8a7238; --alert:#ff8a7e; --alert-bg:#3d1b19; color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+/* The frame never moves: only the content area scrolls. The page itself can't scroll, Android's pull-to-refresh
+   and stretch are off on the root (they are read from html, not body), and a scroll that reaches the end of the
+   content stays there instead of passing on to the page. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+.body,.reader,.tread,.svc,.bsheet{overscroll-behavior:contain}
 body{background:var(--screen);color:var(--ink);font-family:var(--f-ui);font-size:16px;overscroll-behavior:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--ink)}
-#app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#app{position:fixed;inset:0;height:auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 /* bars */
 .appbar{height:64px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px}

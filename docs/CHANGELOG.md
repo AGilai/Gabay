@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The header and the bottom menu stay in place: the page itself never scrolls, stretches or pulls to refresh;
+  only the content area moves.
 - עוד menu: "גרסה N · עודכנה DD.MM.YYYY HH:MM" (N = running number of changes), also in הגדרות.
 - Fix: a new version could store a file from the browser's 10-minute cache, so the version number changed but
   the text didn't. The update now always downloads the files fresh.
