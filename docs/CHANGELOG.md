@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Main page: a filled slot shows the days since that oleh's previous aliyah in brackets, "(14 יום)" / "(עוד לא עלה)".
 - On opening, once per two-scroll day (up to 60 days ahead): "שני ספרי תורה ב… להוסיף ליומן תזכורת?" — "הוסף ליומן"
   opens Google Calendar with the event filled in.
 - Two scrolls: the note is a red card that opens on a tap (today, and from two days before). Reading mode calls

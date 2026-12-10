@@ -7,6 +7,11 @@ export interface Row { person: Person; last: ISODate | null; days: number | null
 export interface Queue { inReading: Row[]; hiyuv: Row[]; line: Row[] }
 
 // Done slots only, dates ascending.
+// The person's last aliyah before the given day (that day's own aliyah, once marked, doesn't count).
+export function lastBefore(aliyot: Map<string, ISODate[]>, personId: string, date: ISODate): ISODate | undefined {
+  return (aliyot.get(personId) ?? []).filter((d) => d < date).at(-1);
+}
+
 export function aliyotOf(state: State): Map<string, ISODate[]> {
   const out = new Map<string, ISODate[]>();
   for (const r of state.readings) {

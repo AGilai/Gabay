@@ -347,3 +347,4 @@ button.search{width:100%;border:0;font:inherit;font-size:16px;text-align:start;c
 .nb{white-space:nowrap}
 
 .confirm .alert-h{color:var(--alert);font-size:19px;margin:0 0 4px}
+.slot .known .since{white-space:nowrap}

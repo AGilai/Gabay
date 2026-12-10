@@ -150,3 +150,12 @@ test('one-time cleanup: over 180 days since the last aliyah (or a card that old,
   assert.equal(res.count, 2);
   assert.deepEqual(res.state.people.filter((p) => p.stopped).map((p) => p.id), ['old', 'oldcard']);
 });
+
+test('lastBefore: the last aliyah strictly before the reading day (today\'s own aliyah does not count)', async () => {
+  const { lastBefore } = await import('../core/queue.ts');
+  const al = new Map([['a', ['2026-10-01', '2026-11-05', '2026-12-10']]]);
+  assert.equal(lastBefore(al, 'a', '2026-12-10'), '2026-11-05');
+  assert.equal(lastBefore(al, 'a', '2026-11-05'), '2026-10-01');
+  assert.equal(lastBefore(al, 'a', '2026-10-01'), undefined);
+  assert.equal(lastBefore(al, 'b', '2026-12-10'), undefined);
+});

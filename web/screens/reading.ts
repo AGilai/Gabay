@@ -3,7 +3,7 @@ import { dayInfo, stepReadingDay } from '../../core/day.ts';
 import { ROLE_LABEL, clearSlot, focusIndex, groupOf, markDone, newReading, place, relayout, undoDone } from '../../core/slots.ts';
 import type { Person, Reading, SlotRole, State } from '../../core/types.ts';
 import { daysBetween, newId } from '../../core/dates.ts';
-import { aliyotOf, search, suggest } from '../../core/queue.ts';
+import { aliyotOf, lastBefore, search, suggest } from '../../core/queue.ts';
 import { GROUP_CLASS, GROUP_WORD, activeKey, currentKey, findReading, keyText, minyanim, personById, pickMinyan, sameKey, withPicked, withReading, type Ctx, type ReadingKey } from '../ctx.ts';
 import { appBar, bottomNav, h, icon, nowHHMM, personBadge, sheet, snackbar } from '../ui.ts';
 import { torahData, torahFor } from './torah.ts';
@@ -142,7 +142,9 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
     }
     // The calling line, as read out, is the big text; the name he is known by is small underneath
     // (never the hint: the screen may be seen by others).
-    const who = h('div', { class: 'who' }, h('div', { class: 'callname' }, p.callLine), h('div', { class: 'known' }, personBadge(p), p.name));
+    const prev = lastBefore(aliyot, p.id, key.date);
+    const who = h('div', { class: 'who' }, h('div', { class: 'callname' }, p.callLine), h('div', { class: 'known' }, personBadge(p), p.name,
+      h('span', { class: 'since' }, prev ? ` (${daysBetween(prev, key.date)} יום)` : ' (עוד לא עלה)')));
     if (locked) {
       return h('div', { class: 'slot' + (s.doneAt ? ' done' : '') }, lab, who,
         s.doneAt ? h('div', { class: 'donemark' }, icon('check', 20), 'עלה ' + s.doneAt) : h('div', {}));
