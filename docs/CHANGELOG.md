@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The app checks for a new version whenever it comes back to the screen (Android keeps it alive in the background,
+  so it used to check only after being closed completely).
 - Main page: a filled slot shows the days since that oleh's previous aliyah in brackets, "(14 יום)" / "(עוד לא עלה)".
 - On opening, once per two-scroll day (up to 60 days ahead): "שני ספרי תורה ב… להוסיף ליומן תזכורת?" — "הוסף ליומן"
   opens Google Calendar with the event filled in.

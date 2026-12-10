@@ -129,6 +129,14 @@ async function registerWorker(): Promise<void> {
       if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w);
     });
   });
+  // Android keeps the app alive in the background, so "opening" it is often just coming back to it: check
+  // for a new version then too, not only on a cold start (at most every 5 minutes).
+  let checked = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - checked < 5 * 60_000) return;
+    checked = Date.now();
+    reg.update().catch(() => { /* offline: try next time */ });
+  });
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloaded) { reloaded = true; location.reload(); }
