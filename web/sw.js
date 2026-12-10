@@ -6,7 +6,9 @@ const SHARE_CACHE = 'gabay-share';
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  // cache: 'reload' skips the browser's HTTP cache: GitHub Pages lets it keep a file for 10 minutes, and a new
+  // version must never store an old file under its name.
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (event) => {

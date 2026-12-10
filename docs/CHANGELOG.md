@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: a new version could store a file from the browser's 10-minute cache, so the version number changed but
+  the text didn't. The update now always downloads the files fresh.
 - The app checks for a new version whenever it comes back to the screen (Android keeps it alive in the background,
   so it used to check only after being closed completely).
 - Main page: a filled slot shows the days since that oleh's previous aliyah in brackets, "(14 יום)" / "(עוד לא עלה)".

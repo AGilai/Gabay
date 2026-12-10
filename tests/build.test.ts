@@ -48,3 +48,10 @@ test('every relative import resolves to a file inside the build (the app is serv
     }
   }
 });
+
+test('a new version precaches from the network, not from the browser cache (GitHub Pages: max-age=600)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
+  const install = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('activate'"));
+  assert.match(install, /cache: 'reload'/);
+});
