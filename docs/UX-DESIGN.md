@@ -91,6 +91,14 @@ gabbai's request, 2026-10-24: the calendar already knows).
 | Purim, fast days, Tisha B'Av | 3 | Name of the day |
 | Shabbat / Yom Tov | not shown | |
 
+**Two Torah scrolls** (`core/torah.ts` `secondScrollAt`): ראש חודש טבת in Chanukah and חול המועד פסח. The 4th oleh
+reads from the second scroll. The banner adds "שני ספרי תורה · 2 מגביהים ו־2 גוללים", the 4th slot's verse
+label starts "ספר שני ·", and reading mode marks "ספר תורה שני" before the 4th call and "מגביה וגולל לכל ספר"
+at the end. Ahead of time (`core/scrolls.ts`): from two days before the first day of a run (moved earlier past
+Shabbat / Yom Tov) the main page says where to roll each scroll. הגדרות → "הוסף ללוח השנה" downloads an .ics
+file with the same reminders as 12:00 events with an alarm, so the phone's calendar reminds even when the app
+is closed (a web app on GitHub Pages cannot schedule its own notification).
+
 ## 6. Screen map
 
 ```

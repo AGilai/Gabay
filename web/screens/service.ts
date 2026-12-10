@@ -9,6 +9,7 @@ import { GROUP_WORD, activeKey, findReading, keyText, parseKey, personById, with
 import { h, icon } from '../ui.ts';
 import { done } from './reading.ts';
 import { loadTorah, torahFor, verseNodes } from './torah.ts';
+import { secondScrollAt } from '../../core/torah.ts';
 
 const SIZE_KEY = 'gabay.prayerSize';
 const MODE_KEY = 'gabay.torahMode';
@@ -50,6 +51,7 @@ export function renderService(ctx: Ctx, args: string[]): HTMLElement {
   }
   const save = (next: typeof r, label?: string) => ctx.store.set(withReading(ctx.store.get(), next), label);
   const focus = focusIndex(r);
+  const second = t ? secondScrollAt(t.aliyot.map((a) => a.ref)) : null;
   const choose = (i: number) => ctx.go(`#choose/${groupOf(r.slots[i].role)}/${i}/${kt}/svc`);
 
   const sections = r.slots.map((s, i) => {
@@ -81,6 +83,7 @@ export function renderService(ctx: Ctx, args: string[]): HTMLElement {
         h('p', {}, ...render(state.settings.prayers.oleh, { name: p.callLine }).map((x) => (x.name ? h('mark', {}, x.text) : x.text))))
       : null;
     return h('section', { class: 'sv' + (i === focus ? ' cur' : '') + (s.doneAt ? ' dn' : ''), id: 'sv-' + i },
+      i === second ? h('div', { class: 'scroll2' }, h('b', {}, 'ספר תורה שני'), 'מכאן קוראים בספר השני') : null,
       say, ...text,
       s.doneAt && p ? h('div', { class: 'doneline' }, icon('check', 18), `${p.callLine} עלה · ${s.doneAt}`) : null,
       oleh);
@@ -89,7 +92,8 @@ export function renderService(ctx: Ctx, args: string[]): HTMLElement {
   const end = h('section', { class: 'sv' + (focus < 0 ? ' cur' : ''), id: 'sv-end' },
     h('div', { class: 'sec' }, 'סיום'),
     h('a', { class: 'pickf fold', href: '#prayer/kaddish' }, h('span', { class: 'v' }, 'חצי קדיש'), h('span', { class: 'open' }, 'פתח ›')),
-    h('div', { class: 'say' }, h('div', { class: 'who' }, 'גבאי'), h('div', { class: 'callname' }, CLOSING)));
+    h('div', { class: 'say' }, h('div', { class: 'who' }, 'גבאי'), h('div', { class: 'callname' }, CLOSING)),
+    second !== null ? h('div', { class: 'scroll2' }, h('b', {}, 'שני ספרי תורה'), 'מגביה וגולל לכל ספר') : null);
   const chip = (kind: string, text: string, dot = false) => h('a', { class: 'chip' + (dot ? ' dot' : ''), href: '#prayer/' + kind }, text);
   const extras = h('section', { class: 'sv', id: 'sv-extra' },
     h('div', { class: 'sec' }, 'תוספות'),

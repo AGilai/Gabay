@@ -13,6 +13,8 @@ export function loadTorah(): Promise<TorahData> {
   return loading;
 }
 
+export const torahData = (): TorahData | null => data;
+
 export function torahFor(key: ReadingKey): TorahReading | null {
   return data ? readingFor(data, key.date, key.service) : null;
 }

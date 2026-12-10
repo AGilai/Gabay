@@ -6,6 +6,8 @@ import type { Prayers } from '../../core/types.ts';
 import type { Ctx } from '../ctx.ts';
 import { appBar, bottomNav, confirmSheet, h, icon, snackbar } from '../ui.ts';
 import { backupDue } from './reading.ts';
+import { loadTorah, torahData } from './torah.ts';
+import { scrollAlerts, scrollsIcs } from '../../core/scrolls.ts';
 
 const PRAYER_LABEL: Record<keyof Prayers, string> = {
   oleh: 'מי שברך לעולה', sickM: 'לחולה', sickF: 'לחולה (נקבה)', sickPlural: 'לחולים (כמה שמות)', barMitzvah: 'בר מצווה',
@@ -34,8 +36,8 @@ export function renderMore(ctx: Ctx): HTMLElement {
     bottomNav('more', due));
 }
 
-function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+function download(name: string, text: string, type = 'application/json'): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = h('a', { href: url, download: name });
   document.body.append(a);
   a.click();
@@ -54,6 +56,14 @@ function renderSettingsInner(ctx: Ctx): HTMLElement {
   const themeBtn = (value: string, text: string) => h('button', { type: 'button', class: theme === value ? 'on' : '',
     onclick: () => { try { localStorage.setItem(THEME_KEY, value); } catch { /* ignore */ } applyTheme(); ctx.refresh(); } }, text);
 
+  const calendar = async () => {
+    const data = torahData() ?? await loadTorah().catch(() => null);
+    if (!data) return snackbar('אין חיבור לטעינת הלוח. נסה שוב.');
+    const alerts = scrollAlerts(data, ctx.today, '9999-12-31');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    download('gabay-sefer-torah-sheni.ics', scrollsIcs(alerts, stamp), 'text/calendar');
+    snackbar(`${alerts.length} תזכורות ירדו להורדות. פתח את הקובץ כדי להוסיף ללוח השנה.`);
+  };
   const backup = () => {
     const s = ctx.store.get();
     download(`gabay-backup-${ctx.today}.json`, exportBackup(s, new Date().toISOString()));
@@ -83,6 +93,10 @@ function renderSettingsInner(ctx: Ctx): HTMLElement {
         h('button', { class: 'btn fill wide', onclick: backup }, icon('save', 20), 'שמור גיבוי'),
         h('label', { class: 'btn out wide' }, 'שחזר מגיבוי…',
           h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: restore }))),
+      h('div', { class: 'card' }, h('h2', {}, 'תזכורת: ספר תורה שני'),
+        h('p', { class: 'muted' }, 'קובץ ללוח השנה בטלפון: יומיים לפני כל יום עם שני ספרי תורה (ראש חודש טבת בחנוכה, חול המועד פסח), בשעה 12:00, עם התראה ולאן לגלול כל ספר. ' +
+          'פותחים את הקובץ שירד ובוחרים את לוח השנה. התזכורת עובדת גם כשהאפליקציה סגורה.'),
+        h('button', { class: 'btn tonal wide', onclick: calendar }, icon('cal', 20), 'הוסף ללוח השנה')),
       h('div', { class: 'sechead' }, 'ערכת צבעים'),
       h('div', { class: 'seg' }, themeBtn('', 'כמו הטלפון'), themeBtn('light', 'בהיר'), themeBtn('dark', 'כהה')),
       h('div', { class: 'sechead' }, 'מצב קריאה: מי שברך לעולה אחרי כל עלייה'),

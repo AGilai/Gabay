@@ -41,6 +41,13 @@ function parashaOfComingShabbat(date: ISODate): string | null {
   return sedra.parsha.map((p: string) => hebcal.Locale.gettext(p, HE)).join('־');
 }
 
+// Shabbat or Yom Tov (Israel): no reminder to prepare a scroll on such a day.
+export function isRestDay(date: ISODate): boolean {
+  if (fromISODate(date).getDay() === 6) return true;
+  const events: any[] = hebcal.HebrewCalendar.getHolidaysOnDate(hdate(date), true) ?? [];
+  return events.some((e) => e.getFlags() & hebcal.flags.CHAG);
+}
+
 export function dayInfo(date: ISODate): DayInfo {
   const { flags } = hebcal;
   const hd = hdate(date);

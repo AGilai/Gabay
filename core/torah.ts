@@ -29,6 +29,11 @@ export function refLabel([book, c1, v1, c2, v2]: Ref): string {
     : `${BOOK_HE[book]} ${ch(c1)} ${num(v1)} – ${ch(c2)} ${num(v2)}`;
 }
 
+// Where the aliyah starts, for rolling the scroll there: "במדבר כ״ח א".
+export function refStart([book, c1, v1]: Ref): string {
+  return `${BOOK_HE[book]} ${hebcal.gematriya(c1)} ${num(v1)}`;
+}
+
 function versesOf(data: TorahData, [book, c1, v1, c2, v2]: Ref): Verse[] {
   const out: Verse[] = [];
   for (let c = c1; c <= c2; c++) {
@@ -40,6 +45,20 @@ function versesOf(data: TorahData, [book, c1, v1, c2, v2]: Ref): Verse[] {
     }
   }
   return out;
+}
+
+// Weekdays with two Torah scrolls: ראש חודש טבת in Chanukah (Rosh Chodesh, then the 4th oleh reads the
+// nasi of the day) and חול המועד פסח (the day's reading, then the 4th oleh reads the musaf, Numbers 28:19–25).
+// Returns the aliyah that reads from the second scroll, or null for one scroll.
+export function secondScrollAt(refs: Ref[]): number | null {
+  const isRc = (r: Ref) => r[0] === 'Numbers' && r[1] === 28 && r[2] <= 15;
+  const isPesachMusaf = (r: Ref) => r[0] === 'Numbers' && r[1] === 28 && r[2] === 19;
+  const isNasi = (r: Ref) => r[0] === 'Numbers' && r[1] === 7;
+  for (let i = 1; i < refs.length; i++) {
+    if (isPesachMusaf(refs[i]) && !refs.slice(0, i).some(isPesachMusaf)) return i;
+    if (isNasi(refs[i]) && isRc(refs[0])) return i;
+  }
+  return null;
 }
 
 export function readingFor(data: TorahData, date: ISODate, service: Reading['service']): TorahReading | null {

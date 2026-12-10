@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Two Torah scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): the banner says "שני ספרי תורה · 2 מגביהים
+  ו־2 גוללים", the 4th aliyah is marked "ספר שני", and reading mode marks the switch and the two hagbahot.
+  From two days before, the main page says where to roll each scroll; הגדרות → "הוסף ללוח השנה" gives a calendar
+  file with the same reminders and an alarm.
 - One time, on the first start of this version: anyone with no aliyah in 180 days (or a card that old, never
   called) becomes "לא להציע". A sheet says how many, with "בטל את הסימון".
 - Person card: קבוע / מזדמן removed, and with it the half-year drop-out and the "להפוך לקבוע?" prompt.

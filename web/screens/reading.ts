@@ -6,7 +6,9 @@ import { daysBetween, newId } from '../../core/dates.ts';
 import { aliyotOf, search, suggest } from '../../core/queue.ts';
 import { GROUP_CLASS, GROUP_WORD, activeKey, currentKey, findReading, keyText, minyanim, personById, pickMinyan, sameKey, withPicked, withReading, type Ctx, type ReadingKey } from '../ctx.ts';
 import { appBar, bottomNav, h, icon, nowHHMM, personBadge, sheet, snackbar } from '../ui.ts';
-import { torahFor } from './torah.ts';
+import { torahData, torahFor } from './torah.ts';
+import { scrollNotice } from '../../core/scrolls.ts';
+import { secondScrollAt } from '../../core/torah.ts';
 
 const SERVICE_WORD = { shacharit: 'שחרית', mincha: 'מנחה' };
 // Past days open locked; "תקן" unlocks one while the app is open.
@@ -110,6 +112,7 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
   const chooseHash = (g: string, i: number) => `#choose/${g}/${i}` + (isToday ? '' : '/' + keyText(key));
 
   const torah = torahFor(key);
+  const second = torah ? secondScrollAt(torah.aliyot.map((a) => a.ref)) : null;
   const slots = r.slots.map((s, i) => {
     const p = personById(state, s.personId);
     const g = groupOf(s.role);
@@ -117,7 +120,7 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
     const aliyah = torah?.aliyot[i];
     const lab = h('div', { class: 'lab' }, ...tags(r, i, s.role),
       aliyah ? h('a', { class: 'vref', href: `#torah/${i}/${keyText(key)}`, onclick: (e: Event) => e.stopPropagation() },
-        icon('open', 16), aliyah.label) : null);
+        icon('open', 16), i === second ? 'ספר שני · ' : '', aliyah.label) : null);
     if (!p) {
       if (s.role === 'K_FOR_L') {
         return h('div', { class: 'slot empty' }, lab, h('div', { class: 'add muted' }, 'יתמלא מהכהן'));
@@ -159,8 +162,13 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
   const toggle = (label: string, on: boolean, c: { noKohen?: boolean; noLevi?: boolean }) =>
     h('button', { class: 'tg' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => change(c) }, (on ? '✓ ' : '') + label);
 
-  const banner = info.banner
-    ? h('div', { class: 'banner' }, info.banner, info.banner.includes('ראש חודש') ? h('small', {}, 'הלל · יעלה ויבוא') : null)
+  // Two scrolls (ראש חודש טבת in Chanukah, חול המועד פסח): a reminder to take both out and to have a
+  // מגביה and a גולל for each.
+  const scrolls = second !== null
+    ? h('div', { class: 'scrolls' }, h('b', {}, 'שני ספרי תורה'), ' · 2 מגביהים ו־2 גוללים')
+    : null;
+  const banner = info.banner || scrolls
+    ? h('div', { class: 'banner' }, info.banner ?? '', info.banner?.includes('ראש חודש') ? h('small', {}, 'הלל · יעלה ויבוא') : null, scrolls)
     : null;
   const today = dayInfo(ctx.today);
   const aheadNote = ahead
@@ -168,6 +176,16 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
       h('b', {}, 'היום אין קריאה. '), `ההכנה היא ל${info.weekday}, ${info.hebrew}.`,
       h('button', { class: 'linkish', onclick: () => store.set(withReading(store.get(), newReading(ctx.today, currentKey(ctx.today).service, 3))) },
         `פתח קריאה היום (${today.weekday})`))
+    : null;
+
+  // A two-scroll day is coming: roll the second scroll in time (from two days before, past Shabbat).
+  const data = torahData();
+  const soon = data ? scrollNotice(data, ctx.today) : null;
+  const inDays = soon ? daysBetween(ctx.today, soon.date) : 0;
+  const scrollNote = soon
+    ? h('div', { class: 'notice soon' },
+      h('b', {}, `${inDays === 1 ? 'מחר' : inDays === 2 ? 'בעוד יומיים' : `בעוד ${inDays} ימים`} · ${soon.name}: שני ספרי תורה`),
+      `להכין: ספר ראשון ב${soon.first} · ספר שני ב${soon.second}`)
     : null;
 
   // After the last oleh today: on to the next reading, or another minyan.
@@ -182,6 +200,7 @@ export function renderReading(ctx: Ctx, keyArg?: ReadingKey): HTMLElement {
   return h('div', { class: 'screen' }, bar, days,
     h('main', { class: 'body' + (r.slots.length === 4 ? ' compact' : '') },
       aheadNote,
+      scrollNote,
       banner,
       seg,
       lockNote,
