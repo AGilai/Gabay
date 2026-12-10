@@ -32,7 +32,8 @@ export function renderMore(ctx: Ctx): HTMLElement {
       item('#history', 'history', 'היסטוריה'),
       item('#seats', 'people', 'סידור מקומות'),
       item('#import', 'import', 'ייבוא מוואטסאפ'),
-      item('#settings', 'settings', 'הגדרות וגיבוי', due ? 'הגיע הזמן לגבות' : undefined)),
+      item('#settings', 'settings', 'הגדרות וגיבוי', due ? 'הגיע הזמן לגבות' : undefined),
+      h('div', { class: 'verinfo' }, h('b', {}, 'גרסה __BUILD_NO__'), h('span', {}, 'עודכנה __BUILT_AT__'), h('small', {}, '__VERSION__'))),
     bottomNav('more', due));
 }
 
@@ -110,7 +111,7 @@ function renderSettingsInner(ctx: Ctx): HTMLElement {
           const v = (e.target as HTMLTextAreaElement).value.trim() || defaults[k];
           set({ prayers: { ...ctx.store.get().settings.prayers, [k]: v } });
         } }, state.settings.prayers[k]))),
-      h('p', { class: 'note' }, 'גבאי · גרסה __VERSION__ · קוד פתוח (GPL)')));
+      h('p', { class: 'note' }, 'גבאי · גרסה __BUILD_NO__ (__VERSION__) · עודכנה __BUILT_AT__ · קוד פתוח (GPL)')));
 }
 
 // A screen reached from the "עוד" menu keeps the bottom bar, so the main page is always one tap away.

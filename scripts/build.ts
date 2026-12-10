@@ -1,7 +1,8 @@
 // web/ + core/ + vendor/ → dist/: strips TypeScript types, rewrites .ts imports to .js, and stamps
-// the service worker with a content hash and the list of files to precache.
+// the service worker with a content hash and the list of files to precache, and the app with a running number.
 import { stripTypeScriptTypes } from 'node:module';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,19 @@ function toJs(code: string, fromWeb: boolean): string {
   return js;
 }
 
+// Running number (commits so far) and the date of the last commit in Israel time, for the עוד menu.
+function gitStamp(): { no: string; at: string } {
+  try {
+    const git = (cmd: string) => execSync('git ' + cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    const d = new Date(git('log -1 --format=%cI'));
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit',
+      year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d).map((x) => [x.type, x.value]));
+    return { no: git('rev-list --count HEAD'), at: `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}` };
+  } catch {
+    return { no: '?', at: '?' };
+  }
+}
+
 export async function build(outDir = 'dist'): Promise<void> {
   const out = isAbsolute(outDir) ? outDir : join(ROOT, outDir);
   rmSync(out, { recursive: true, force: true });
@@ -38,12 +52,14 @@ export async function build(outDir = 'dist'): Promise<void> {
   const hash = createHash('sha256');
   for (const [k, v] of [...written].sort(([a], [b]) => a.localeCompare(b))) hash.update(k).update(v);
   const version = hash.digest('hex').slice(0, 10);
+  const stamp = gitStamp();
   const precache = ['./', ...[...written.keys()].filter((k) => !k.startsWith('demo/') && k !== 'sw.js').sort()];
 
   for (const [k, v] of written) {
     let body = v;
     if (k.endsWith('.js') && !k.startsWith('vendor/')) {
-      body = String(v).replaceAll('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache));
+      body = String(v).replaceAll('__VERSION__', version).replaceAll('__BUILD_NO__', stamp.no).replaceAll('__BUILT_AT__', stamp.at)
+        .replace('__PRECACHE__', JSON.stringify(precache));
     }
     mkdirSync(dirname(join(out, k)), { recursive: true });
     writeFileSync(join(out, k), body);

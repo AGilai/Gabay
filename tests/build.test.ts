@@ -55,3 +55,13 @@ test('a new version precaches from the network, not from the browser cache (GitH
   const install = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('activate'"));
   assert.match(install, /cache: 'reload'/);
 });
+
+test('the build stamps a running number (commit count) and the date of the last commit, Israel time', async () => {
+  const { execSync } = await import('node:child_process');
+  await built;
+  const js = readFileSync(join(out, 'screens/settings.js'), 'utf8');
+  assert.ok(!js.includes('__BUILD_NO__') && !js.includes('__BUILT_AT__'));
+  const n = execSync('git rev-list --count HEAD').toString().trim();
+  assert.ok(js.includes(`'גרסה ${n}'`), 'running number ' + n);
+  assert.match(js, /עודכנה \d\d\.\d\d\.\d{4} \d\d:\d\d/);
+});

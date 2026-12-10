@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- עוד menu: "גרסה N · עודכנה DD.MM.YYYY HH:MM" (N = running number of changes), also in הגדרות.
 - Fix: a new version could store a file from the browser's 10-minute cache, so the version number changed but
   the text didn't. The update now always downloads the files fresh.
 - The app checks for a new version whenever it comes back to the screen (Android keeps it alive in the background,
